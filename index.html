@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Sheet</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+}
+
+/* TITLE */
+.title {
+    text-align: center;
+    color: white;
+    font-size: 28px;
+    margin-top: 30px;
+    font-weight: bold;
+}
+
+/* LOGIN */
+.login-box {
+    width: 300px;
+    margin: 80px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    background: #4facfe;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* DASHBOARD */
+.dashboard {
+    display: none;
+    padding: 20px;
+}
+
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+input.table-input {
+    width: 80px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="title">📊 STUDENT DATA SHEET</div>
+
+<!-- LOGIN -->
+<div class="login-box" id="login">
+    <h2>Login</h2>
+    <input type="text" id="user" placeholder="Username">
+    <input type="password" id="pass" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p id="msg" style="color:red;"></p>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dash">
+
+    <button onclick="addRow()">➕ Add Student</button>
+    <button onclick="saveData()">💾 Save</button>
+    <button onclick="logout()">🚪 Logout</button>
+
+    <br><br>
+
+    <table id="table">
+        <tr>
+            <th>Name</th>
+            <th>Attendance</th>
+            <th>Marks</th>
+        </tr>
+    </table>
+
+</div>
+
+<script>
+
+// LOGIN
+function login(){
+    let u = document.getElementById("user").value;
+    let p = document.getElementById("pass").value;
+
+    if(u !== "" && u === p){
+        document.getElementById("login").style.display = "none";
+        document.getElementById("dash").style.display = "block";
+        loadData();
+    } else {
+        document.getElementById("msg").innerText = "Wrong login!";
+    }
+}
+
+// ADD ROW (EMPTY SHEET)
+function addRow(name="", att="", marks=""){
+    let table = document.getElementById("table");
+
+    let row = table.insertRow();
+
+    row.innerHTML = `
+        <td><input class="table-input" value="${name}"></td>
+        <td><input class="table-input" value="${att}"></td>
+        <td><input class="table-input" value="${marks}"></td>
+    `;
+}
+
+// SAVE DATA (LOCAL STORAGE)
+function saveData(){
+    let table = document.getElementById("table");
+    let data = [];
+
+    for(let i=1; i<table.rows.length; i++){
+        let cells = table.rows[i].cells;
+
+        data.push({
+            name: cells[0].children[0].value,
+            attendance: cells[1].children[0].value,
+            marks: cells[2].children[0].value
+        });
+    }
+
+    localStorage.setItem("students", JSON.stringify(data));
+    alert("Saved Successfully!");
+}
+
+// LOAD DATA
+function loadData(){
+    let saved = JSON.parse(localStorage.getItem("students"));
+
+    if(saved){
+        saved.forEach(stu => {
+            addRow(stu.name, stu.attendance, stu.marks);
+        });
+    }
+}
+
+// LOGOUT
+function logout(){
+    document.getElementById("dash").style.display = "none";
+    document.getElementById("login").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
